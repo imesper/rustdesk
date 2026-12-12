@@ -2809,6 +2809,12 @@ async fn test_bind_ipv6() -> ResultType<SocketAddr> {
 }
 
 pub async fn test_ipv6() -> Option<tokio::task::JoinHandle<()>> {
+    // The only sink for STUN binding requests (third-party servers). Honor the
+    // user's IPv6-punch choice here so every caller - startup NAT test, per
+    // connection, and the IPv6 punch handler - stays quiet when it is off.
+    if !get_ipv6_punch_enabled() {
+        return None;
+    }
     {
         // One look and one claim of the minute, under one lock: two connections arriving
         // together would otherwise both find it over and both probe.

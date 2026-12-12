@@ -1,0 +1,4 @@
+# Generated server keypair + SQLite DB — never commit.
+data/
+# Local secrets / deployment values.
+.env

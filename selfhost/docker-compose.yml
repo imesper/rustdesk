@@ -1,0 +1,48 @@
+# RustDesk OSS self-hosted server: hbbs (ID/rendezvous) + hbbr (relay).
+#
+# This runs the open-source rustdesk-server under s6, which gives you the
+# convenience env vars RELAY / ENCRYPTED_ONLY / KEY_PUB / KEY_PRIV and passes
+# everything else straight through to the binaries.
+#
+# Quick start:
+#   1. cp .env.example .env   (then edit .env)
+#   2. docker compose up -d
+#   3. cat data/id_ed25519.pub   -> that string is the client "Key"
+#
+# Ports (see https://github.com/rustdesk/rustdesk-server docs):
+#   21115 tcp        NAT type test (hbbs, PORT-1)
+#   21116 tcp + udp  ID registration / rendezvous / hole punching
+#   21117 tcp        relay (hbbr)
+#   21118 tcp        WebSocket rendezvous  (only needed for web/WS clients)
+#   21119 tcp        WebSocket relay       (only needed for web/WS clients)
+
+services:
+  rustdesk-server:
+    image: rustdesk/rustdesk-server-s6:latest
+    container_name: rustdesk-server
+    environment:
+      # Public address clients use for the ID/rendezvous server. The client is
+      # told this via its "ID Server" setting; the server itself only needs to
+      # know the RELAY address it advertises.
+      - RELAY=${RELAY:-}
+      # N (default) keeps direct P2P / hole punching enabled. Set Y only to force
+      # every session through the relay.
+      - ALWAYS_USE_RELAY=${ALWAYS_USE_RELAY:-N}
+      - RUST_LOG=${RUST_LOG:-info}
+      # Optional: pin your own keypair instead of letting the server generate one.
+      # Provide BOTH or NEITHER. The client "Key" is the public key (id_ed25519.pub).
+      # - KEY_PUB=${KEY_PUB:-}
+      # - KEY_PRIV=${KEY_PRIV:-}
+      # ENCRYPTED_ONLY=1 opts hbbr into key validation (see server docs).
+      - ENCRYPTED_ONLY=${ENCRYPTED_ONLY:-0}
+    ports:
+      - "21115:21115"        # tcp   NAT type test
+      - "21116:21116"        # tcp   ID / rendezvous
+      - "21116:21116/udp"    # udp   hole punching
+      - "21117:21117"        # tcp   relay
+      - "21118:21118"        # tcp   WebSocket rendezvous (optional)
+      - "21119:21119"        # tcp   WebSocket relay (optional)
+    volumes:
+      # Persisted across restarts: keypair (id_ed25519*), db_v2.sqlite3, etc.
+      - ./data:/data
+    restart: unless-stopped
