@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Open the RustDesk server (hbbs/hbbr) ports with ufw.
 #
-#   21115/tcp            NAT type test
+# NATIVE TCP mode (default) — what you need:
+#   21115/tcp            NAT type test (client probes PORT-1)
 #   21116/tcp + /udp     ID / rendezvous / hole punching
 #   21117/tcp            relay
-#   21118/tcp            WebSocket rendezvous (optional; remove if unused)
-#   21119/tcp            WebSocket relay      (optional; remove if unused)
+#
+# NOT opened here: 21118/21119 (WebSocket). Those are only for WS mode, and in
+# WS mode the client talks to a TLS proxy on 443, not to 21118/21119 directly —
+# so keep them unexposed (the proxy reaches them on localhost).
 #
 # Run as root / with sudo. ufw "allow" is idempotent, so this is safe to re-run.
 set -euo pipefail
@@ -17,8 +20,8 @@ if ! command -v ufw >/dev/null 2>&1; then
     exit 1
 fi
 
-echo "Allowing RustDesk server ports..."
-ufw allow 21115:21119/tcp
+echo "Allowing RustDesk server ports (native TCP mode)..."
+ufw allow 21115:21117/tcp
 ufw allow 21116/udp
 
 # Make sure ufw is actually enabled (this script does not enable it for you if
