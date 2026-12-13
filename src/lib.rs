@@ -23,12 +23,16 @@ pub use self::rendezvous_mediator::*;
 pub mod common;
 #[cfg(not(any(target_os = "ios")))]
 pub mod ipc;
-#[cfg(not(any(
-    target_os = "android",
-    target_os = "ios",
-    feature = "flutter"
-)))]
+#[cfg(all(
+    not(any(target_os = "android", target_os = "ios", feature = "flutter")),
+    feature = "sciter-ui"
+))]
 pub mod ui;
+#[cfg(all(
+    feature = "egui-ui",
+    not(any(target_os = "android", target_os = "ios", feature = "flutter"))
+))]
+pub mod ui_egui;
 pub(crate) mod update_metadata;
 pub(crate) mod update_hash;
 #[cfg(target_os = "macos")]

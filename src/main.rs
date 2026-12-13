@@ -30,6 +30,9 @@ fn main() -> std::process::ExitCode {
     // as a non-zero process exit status for CLI callers.
     let exit_code = match crate::core_main::core_main() {
         Some(crate::core_main::CoreMainAction::StartUi(mut args)) => {
+            #[cfg(feature = "egui-ui")]
+            crate::ui_egui::start(&mut args);
+            #[cfg(not(feature = "egui-ui"))]
             ui::start(&mut args);
             std::process::ExitCode::SUCCESS
         }
