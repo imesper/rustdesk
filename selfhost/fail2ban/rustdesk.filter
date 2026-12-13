@@ -1,0 +1,30 @@
+# fail2ban filter for the RustDesk OSS server (hbbs / hbbr).
+#
+# IMPORTANT — read before enabling:
+# The OSS server is OPEN by design: there is no login, so there are no
+# "authentication failed" events unless you configure a shared KEY
+# (hbbs: -k / KEY; hbbr: -k / KEY). The only lines worth banning are the
+# two the binaries emit when a client presents the WRONG licence_key:
+#
+#   hbbs: "Authentication failed from <ip:port> for peer <id> - invalid key"
+#   hbbr: "Relay authentication failed from <ip> - invalid key"
+#
+# Consequences:
+#   * With default config (hbbr key empty) there is NOTHING to match on the
+#     relay — fail2ban will never fire for hbbr. Set a KEY on hbbr first.
+#   * Legitimate clients MUST be configured with the correct key, or they will
+#     be banned. Roll this out only after every client has the key set.
+#   * Tune against your real logs first:  fail2ban-regex /var/log/rustdesk-server/hbbs.log '<this filter>'
+#
+# Install as:  /etc/fail2ban/filter.d/rustdesk.conf
+
+[Definition]
+failregex = Authentication failed from <ADDR>
+            Relay authentication failed from <ADDR>
+ignoreregex =
+
+# No datepattern set on purpose: fail2ban auto-detects the timestamp. The exact
+# flexi_logger format varies by version, so VERIFY against your real logs before
+# trusting this:  sudo fail2ban-regex /var/log/rustdesk-server/hbbs.log \
+#     /etc/fail2ban/filter.d/rustdesk.conf
+# If the date is not parsed, add a matching `datepattern = ` line here.

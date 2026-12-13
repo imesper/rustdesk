@@ -14,8 +14,13 @@ pub mod win_device;
 #[cfg(target_os = "macos")]
 pub mod macos;
 
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", feature = "sciter-ui"))]
 pub mod delegate;
+// tao declares `handle_open_urls` / `service_should_handle_reopen` as extern
+// "C" on macOS regardless of feature set; without sciter-ui nothing else
+// provides them, so link against this shim.
+#[cfg(all(target_os = "macos", not(feature = "sciter-ui")))]
+pub mod macos_tao;
 
 #[cfg(target_os = "linux")]
 pub mod linux;

@@ -1,0 +1,26 @@
+# fail2ban jail for the RustDesk OSS server.
+#
+# Install as:  /etc/fail2ban/jail.d/rustdesk.local
+#   sudo cp rustdesk.jail /etc/fail2ban/jail.d/rustdesk.local
+#   sudo cp rustdesk.filter /etc/fail2ban/filter.d/rustdesk.conf
+#   sudo systemctl restart fail2ban
+#   sudo fail2ban-client status rustdesk
+#
+# See rustdesk.filter for the caveats — this only bans clients presenting a
+# WRONG licence_key, so it is only useful once you set a KEY on hbbs AND hbbr,
+# and every legitimate client already has that key configured.
+
+[rustdesk]
+enabled  = true
+filter   = rustdesk
+logpath  = /var/log/rustdesk-server/hbbs.log
+           /var/log/rustdesk-server/hbbr.log
+backend  = auto
+
+# 5 wrong-key hits from one IP in 10 minutes -> ban for 1 hour.
+maxretry = 5
+findtime = 10m
+bantime  = 1h
+
+# Ban for a week instead if you like (heavier hand):
+# bantime  = 1w
